@@ -4,18 +4,19 @@ export const BURST_MS = 900;
 const PIECES = 14;
 
 interface Props {
+  id: number;
   x: number;
   y: number;
-  onDone: () => void;
+  /** Must be stable between renders, or the timer restarts. */
+  onDone: (id: number) => void;
 }
 
 /** A confetti burst centred on a point in the window. Purely decorative. */
-export function Burst({ x, y, onDone }: Props) {
+export function Burst({ id, x, y, onDone }: Props) {
   useEffect(() => {
-    const timer = setTimeout(onDone, BURST_MS);
+    const timer = setTimeout(() => onDone(id), BURST_MS);
     return () => clearTimeout(timer);
-    // One timer per burst, even if the parent re-renders while it plays.
-  }, []);
+  }, [id, onDone]);
 
   return (
     <div className="burst" data-testid="burst" aria-hidden="true" style={{ left: x, top: y }}>

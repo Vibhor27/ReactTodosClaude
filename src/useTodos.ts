@@ -10,6 +10,8 @@ export function useTodos() {
   const [saveFailed, setSaveFailed] = useState(false);
 
   useEffect(() => {
+    // Whether the write worked is only known after trying it.
+    // oxlint-disable-next-line react/set-state-in-effect
     setSaveFailed(!saveTodos(todos));
   }, [todos]);
 

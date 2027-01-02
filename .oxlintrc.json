@@ -1,0 +1,14 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "react", "jsx-a11y", "jest"],
+  "categories": { "correctness": "error" },
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error",
+    // Focus moves to the new todo box on load and to the edit box after pressing Edit, on purpose.
+    "jsx-a11y/no-autofocus": "off",
+    // role="group" and role="status" are valid, and the suggested tags need extra styling.
+    "jsx-a11y/prefer-tag-over-role": "off"
+  },
+  "ignorePatterns": ["dist", "coverage"]
+}

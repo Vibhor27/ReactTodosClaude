@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { Burst } from './components/Burst';
 import { TodoForm } from './components/TodoForm';
 import { TodoItem } from './components/TodoItem';
@@ -30,6 +30,10 @@ export function App() {
     const burst = { id: nextBurstId.current++, x: left + width / 2, y: top + height / 2 };
     setBursts((current) => [...current, burst]);
   }
+
+  const removeBurst = useCallback((id: number) => {
+    setBursts((current) => current.filter((burst) => burst.id !== id));
+  }, []);
 
   function handleSoundToggle() {
     saveSoundOn(!soundOn);
@@ -98,12 +102,7 @@ export function App() {
       </footer>
 
       {bursts.map(({ id, x, y }) => (
-        <Burst
-          key={id}
-          x={x}
-          y={y}
-          onDone={() => setBursts((current) => current.filter((burst) => burst.id !== id))}
-        />
+        <Burst key={id} id={id} x={x} y={y} onDone={removeBurst} />
       ))}
     </main>
   );
