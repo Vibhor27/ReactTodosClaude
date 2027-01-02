@@ -8,6 +8,7 @@ A todo app built with React and TypeScript. Todos are saved in your browser's lo
 - Add, edit, complete and delete todos
 - Filter by all, active or completed
 - Clear completed todos
+- Confetti and a chime when you complete a todo, with a button to turn the sound off (no confetti if your system asks for reduced motion)
 - Changes show up in other open tabs of the same browser
 
 ## Run it

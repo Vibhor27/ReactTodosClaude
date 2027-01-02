@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { Burst } from './components/Burst';
 import { TodoForm } from './components/TodoForm';
 import { TodoItem } from './components/TodoItem';
-import type { Filter } from './types';
+import { loadSoundOn, playChime, saveSoundOn } from './sound';
+import type { Filter, Todo } from './types';
 import { useTodos } from './useTodos';
 
 const FILTERS: { value: Filter; label: string; empty: string }[] = [
@@ -14,6 +16,24 @@ export function App() {
   const { todos, saveFailed, addTodo, toggleTodo, renameTodo, deleteTodo, clearCompleted } =
     useTodos();
   const [filter, setFilter] = useState<Filter>('all');
+  const [soundOn, setSoundOn] = useState(loadSoundOn);
+  const [bursts, setBursts] = useState<{ id: number; x: number; y: number }[]>([]);
+  const nextBurstId = useRef(0);
+
+  function handleToggle(todo: Todo, checkbox: HTMLElement) {
+    toggleTodo(todo.id);
+    if (todo.completed) return;
+    // Drawn by the app, not the item: under "Active" the item disappears at once.
+    const { left, top, width, height } = checkbox.getBoundingClientRect();
+    const burst = { id: nextBurstId.current++, x: left + width / 2, y: top + height / 2 };
+    setBursts((current) => [...current, burst]);
+    if (soundOn) playChime();
+  }
+
+  function handleSoundToggle() {
+    saveSoundOn(!soundOn);
+    setSoundOn(!soundOn);
+  }
 
   const visible = todos.filter(
     (todo) => filter === 'all' || todo.completed === (filter === 'completed'),
@@ -22,7 +42,12 @@ export function App() {
 
   return (
     <main>
-      <h1>Todos</h1>
+      <header>
+        <h1>Todos</h1>
+        <button type="button" className="quiet" onClick={handleSoundToggle}>
+          {soundOn ? 'Turn sound off' : 'Turn sound on'}
+        </button>
+      </header>
       <TodoForm onAdd={addTodo} />
 
       {saveFailed && (
@@ -50,7 +75,7 @@ export function App() {
             <TodoItem
               key={todo.id}
               todo={todo}
-              onToggle={toggleTodo}
+              onToggle={(checkbox) => handleToggle(todo, checkbox)}
               onRename={renameTodo}
               onDelete={deleteTodo}
             />
@@ -70,6 +95,15 @@ export function App() {
           </button>
         )}
       </footer>
+
+      {bursts.map(({ id, x, y }) => (
+        <Burst
+          key={id}
+          x={x}
+          y={y}
+          onDone={() => setBursts((current) => current.filter((burst) => burst.id !== id))}
+        />
+      ))}
     </main>
   );
 }
