@@ -15,6 +15,7 @@ function setup() {
 }
 
 beforeEach(() => jest.mocked(playChime).mockClear());
+afterEach(() => jest.restoreAllMocks());
 
 describe('completing a todo', () => {
   it('plays the chime and a burst that then goes away', async () => {
@@ -41,6 +42,20 @@ describe('completing a todo', () => {
     await user.click(screen.getByRole('checkbox', { name: 'Buy milk' }));
     expect(screen.queryByRole('listitem')).not.toBeInTheDocument();
     expect(screen.getByTestId('burst')).toBeInTheDocument();
+  });
+
+  it('skips the burst but keeps the chime when the system asks for reduced motion', async () => {
+    jest
+      .spyOn(window, 'matchMedia')
+      .mockImplementation(
+        (query) =>
+          ({ matches: query === '(prefers-reduced-motion: reduce)', media: query }) as MediaQueryList,
+      );
+    const { user } = setup();
+    await user.click(screen.getByRole('checkbox', { name: 'Buy milk' }));
+    expect(screen.getByRole('checkbox', { name: 'Buy milk' })).toBeChecked();
+    expect(screen.queryByTestId('burst')).not.toBeInTheDocument();
+    expect(playChime).toHaveBeenCalledTimes(1);
   });
 });
 
