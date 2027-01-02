@@ -3,7 +3,8 @@ import type { Todo } from '../types';
 
 interface Props {
   todo: Todo;
-  onToggle: (id: string) => void;
+  /** `checkbox` is the element that was ticked, so effects can start from it. */
+  onToggle: (checkbox: HTMLElement) => void;
   onRename: (id: string, title: string) => void;
   onDelete: (id: string) => void;
 }
@@ -50,7 +51,11 @@ export function TodoItem({ todo, onToggle, onRename, onDelete }: Props) {
   return (
     <li className="todo-item">
       <label className={todo.completed ? 'done' : undefined}>
-        <input type="checkbox" checked={todo.completed} onChange={() => onToggle(todo.id)} />
+        <input
+          type="checkbox"
+          checked={todo.completed}
+          onChange={(event) => onToggle(event.currentTarget)}
+        />
         <span>{todo.title}</span>
       </label>
       <button
