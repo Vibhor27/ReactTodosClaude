@@ -23,11 +23,12 @@ export function App() {
   function handleToggle(todo: Todo, checkbox: HTMLElement) {
     toggleTodo(todo.id);
     if (todo.completed) return;
+    if (soundOn) playChime();
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     // Drawn by the app, not the item: under "Active" the item disappears at once.
     const { left, top, width, height } = checkbox.getBoundingClientRect();
     const burst = { id: nextBurstId.current++, x: left + width / 2, y: top + height / 2 };
     setBursts((current) => [...current, burst]);
-    if (soundOn) playChime();
   }
 
   function handleSoundToggle() {
